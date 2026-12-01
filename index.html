@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#fbf8f1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" href="data:," />
     <title>Extreme Classes — Student App</title>
     <style>
@@ -47,16 +50,29 @@
          double-tap-zoom delay via touch-action: manipulation. The
          app's designed press states (the :active tints and scales,
          the Sign in key press, quiz option selection colours, nav
-         active states) are untouched, and text selection stays the
-         browser default in reading views. The mind-map canvas keeps
+         active states) are untouched. The mind-map canvas keeps
          its own touch-action: none for pan and pinch. */
       * { -webkit-tap-highlight-color: transparent; }
       button, a, input, select, textarea, label, summary, [role="button"], .pq2-tap { touch-action: manipulation; }
       /* Neutralise only the UA default focus outline when focus came
          from a tap or click, never from the keyboard: designed focus
-         styles (the red field outline) and keyboard rings stay. */
-      button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
-      html, body { height: 100%; }
+         styles (the red field outline, specificity above this rule)
+         and keyboard rings stay. */
+      :focus:not(:focus-visible) { outline: none; }
+      /* No pull-to-refresh and no overscroll chaining anywhere: the
+         page and its scroll containers never hand a pull at the top
+         (or a fling at the edge) back to the browser, so the app
+         never refreshes like a website and never flashes the white
+         browser backdrop past its ivory edges. */
+      html, body { height: 100%; overscroll-behavior: none; }
+      .main, .step-tabs { overscroll-behavior: none; }
+      /* App chrome never selects: a long-press or tap-drag on a
+         button, nav tab, card, row or heading selects no text and
+         raises no selection handles or iOS callout. Selection lives
+         only where reading happens — the lesson and notes body
+         (.notes) — and inside form fields, where the student types. */
+      body { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+      .notes, .notes *, input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
       body {
         margin: 0;
         background: var(--bg);
@@ -6520,6 +6536,27 @@
         renderGreeting();
         renderHomeContinue();
       })();
+    </script>
+    <script>
+      /* Installability hooks, live site only. On the live host the
+         page gains its web app manifest and registers the service
+         worker — the two pieces Chrome needs before it offers a
+         real install (and the Play Store TWA needs). On every other
+         host (staging, previews, local) this block does nothing at
+         all: no manifest fetch, no registration attempt, no console
+         errors. The manifest and sw.js are separate files at the
+         live site's root; the live repo adds them. */
+      if (window.location.hostname === "extreme-classes-app.vercel.app") {
+        var extremeManifest = document.createElement("link");
+        extremeManifest.rel = "manifest";
+        extremeManifest.href = "/manifest.webmanifest";
+        document.head.appendChild(extremeManifest);
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () {});
+          });
+        }
+      }
     </script>
   </body>
 </html>
