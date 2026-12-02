@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.xerosols.extremeclasses",
+      "sha256_cert_fingerprints": [
+        "17:4D:21:C0:F7:F3:1C:63:81:6B:DA:DD:A3:D8:B5:A2:50:EB:4D:DF:A3:89:F6:51:EE:73:4D:45:75:4B:A7:6E",
+        "F0:22:99:9F:46:32:2B:14:8C:E2:3E:3B:72:69:4A:B3:07:BB:96:4A:E2:DD:5C:9E:AA:05:2F:E0:F2:84:E4:E9"
+      ]
+    }
+  }
+]
